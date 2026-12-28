@@ -86,24 +86,24 @@ function step(dt){
   for(const f in p.fx)p.fx[f]-=dt;p.s=p.fx['BÜYÜ']>0?1.4:p.fx['KÜÇÜLT']>0?.7:1});
  spawn-=dt;if(spawn<=0){if(item)item=null,spawn=3;else item={x:200+Math.random()*400,y:130+Math.random()*120,k:Math.random()*4|0},spawn=7}
  if(item&&ball.by&&Math.hypot(ball.x-item.x,ball.y-item.y)<38){const k=POW[item.k][0],me=ball.by,other=P.find(p=>p!==me),t=k=='KÜÇÜLT'||k=='DONDUR'?other:me;
-  if(k=='BÜYÜ')delete t.fx['KÜÇÜLT'];if(k=='KÜÇÜLT')delete t.fx['BÜYÜ'];t.fx[k]=k=='DONDUR'?2:7;item=null;spawn=5}
+  if(k=='BÜYÜ')delete t.fx['KÜÇÜLT'];if(k=='KÜÇÜLT')delete t.fx['BÜYÜ'];t.fx[k]=k=='DONDUR'?2:7;SES.guc();item=null;spawn=5}
  const[a,b]=P,gap=b.x-a.x,near=R*(a.s+b.s)*.85;if(Math.abs(gap)<near&&Math.abs(a.y-b.y)<near){const s=(near-Math.abs(gap))/2*(Math.sign(gap)||1);a.x-=s;b.x+=s}
  ball.vy+=900*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
  if(ball.y>G-15){ball.y=G-15;ball.vy*=-.82;ball.vx*=.99}
  if(ball.y<15){ball.y=15;ball.vy=Math.abs(ball.vy)}
  if(ball.x<15){ball.x=15;ball.vx=Math.abs(ball.vx)}if(ball.x>785){ball.x=785;ball.vx=-Math.abs(ball.vx)}
  P.forEach(p=>{
-  if(hit(p.x,p.y,R*p.s,p.vx,p.vy)|hit(p.x,p.y+45*p.s,18*p.s,p.vx,0))ball.by=p;
-  if(p.kick>0&&Math.hypot(ball.x-(p.x+p.d*42),ball.y-(p.y+45*p.s))<42*p.s){ball.by=p;ball.vx=p.d*520;ball.vy=-380;p.kick=0}});
+  if(hit(p.x,p.y,R*p.s,p.vx,p.vy)|hit(p.x,p.y+45*p.s,18*p.s,p.vx,0)){ball.by=p;SES.kafa()}
+  if(p.kick>0&&Math.hypot(ball.x-(p.x+p.d*42),ball.y-(p.y+45*p.s))<42*p.s){ball.by=p;ball.vx=p.d*520;ball.vy=-380;p.kick=0;SES.sut()}});
  // üst direkler
- hit(GW,G-GH,8,0,0);hit(800-GW,G-GH,8,0,0);
- if((ball.x<GW||ball.x>800-GW)&&Math.abs(ball.y-(G-GH))<15){ball.vy=(ball.y<G-GH?-1:1)*Math.max(120,Math.abs(ball.vy)*.7);ball.y=G-GH+(ball.vy<0?-15:15);ball.vx+=ball.x<400?60:-60}
+ if(hit(GW,G-GH,8,0,0)|hit(800-GW,G-GH,8,0,0))SES.direk();
+ if((ball.x<GW||ball.x>800-GW)&&Math.abs(ball.y-(G-GH))<15){ball.vy=(ball.y<G-GH?-1:1)*Math.max(120,Math.abs(ball.vy)*.7);ball.y=G-GH+(ball.vy<0?-15:15);ball.vx+=ball.x<400?60:-60;SES.direk()}
  const s=Math.hypot(ball.vx,ball.vy);if(s>750){ball.vx*=750/s;ball.vy*=750/s}
- if(ball.y>G-GH+10&&(ball.x<GW-12||ball.x>800-GW+12)){const w=ball.x<400?1:0;P[w].score++;text='GOOOL! '+P[w].c.n;pause=1.5;reset(w?-1:1)}}
+ if(ball.y>G-GH+10&&(ball.x<GW-12||ball.x>800-GW+12)){const w=ball.x<400?1:0;P[w].score++;SES.gol();text='GOOOL! '+P[w].c.n;pause=1.5;reset(w?-1:1)}}
 function hit(cx,cy,r,vx,vy){const dx=ball.x-cx,dy=ball.y-cy,d=Math.hypot(dx,dy)||1,m=r+15;if(d>=m)return 0;
  const nx=dx/d,ny=dy/d;ball.x=cx+nx*m;ball.y=cy+ny*m;const rel=(ball.vx-vx)*nx+(ball.vy-vy)*ny;
  if(rel<0){ball.vx-=1.75*rel*nx;ball.vy-=1.75*rel*ny}if(ny<-.3)ball.vy-=40;return 1}
-function end(){run=false;const win=P[0].score>P[1].score,w=win?P[0]:P[1];let t=`${w.c.n} kazandı! ${P[0].score} - ${P[1].score}`;
+function end(){run=false;const win=P[0].score>P[1].score,w=win?P[0]:P[1];SES[solo&&win&&stage==4?'sampiyon':solo&&!win?'kaybet':'kazan']();let t=`${w.c.n} kazandı! ${P[0].score} - ${P[1].score}`;
  if(solo){if(win&&stage<4){text=t;stage++;setTimeout(match,1600);return}won=win;t=win?'🏆 ŞAMPİYON OLDUN!':`${P[1].c.n} kazandı. Tekrar dene: 🤖 butonu`}
  document.getElementById('msg').textContent=t;menu.style.display='flex'}
 // hareketli gece stadyumu
@@ -135,6 +135,28 @@ const gunduz=Object.assign(document.createElement('canvas'),{width:800,height:45
 const tam=document.getElementById('tam'),kok=document.documentElement;
 if(mobil){if(kok.requestFullscreen){tam.hidden=false;tam.onclick=()=>document.fullscreenElement?document.exitFullscreen():kok.requestFullscreen().catch(()=>{})}
  else if(!navigator.standalone)document.getElementById('ipucu').hidden=false}
+// --- SESLER (kodla üretilir) ---
+let ac,sessiz=false,sonVurus=0;
+try{sessiz=localStorage.getItem('kafa_sessiz')==='1'}catch(e){}
+function uyan(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}}
+['pointerdown','touchend','click','keydown'].forEach(n=>addEventListener(n,uyan,true));
+function ton(f,sure,tip='sine',ses=.2,bekle=0,son=f){if(!ac||sessiz)return;const t=ac.currentTime+bekle,o=ac.createOscillator(),g=ac.createGain();
+ o.type=tip;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(son,t+sure);g.gain.setValueAtTime(ses,t);g.gain.exponentialRampToValueAtTime(.001,t+sure);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+sure)}
+function gurultu(sure,ses){if(!ac||sessiz)return;const n=ac.sampleRate*sure|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);
+ const k=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();k.buffer=b;f.type='bandpass';f.frequency.value=900;f.Q.value=.6;g.gain.value=ses;k.connect(f).connect(g).connect(ac.destination);k.start()}
+const SES={
+ sut:()=>ton(190,.13,'triangle',.5,0,60),
+ kafa:()=>{const t=performance.now();if(t-sonVurus>140&&Math.hypot(ball.vx,ball.vy)>160){ton(260,.08,'sine',.25,0,120)}sonVurus=t},
+ direk:()=>{ton(1250,.35,'square',.07);ton(1870,.3,'sine',.1)},
+ guc:()=>[520,700,940].forEach((f,i)=>ton(f,.1,'square',.07,i*.07)),
+ gol:()=>{[0,.22].forEach(b=>ton(2300,.18,'square',.07,b,2400));gurultu(1.4,.5)},
+ kazan:()=>[523,659,784,1047].forEach((f,i)=>ton(f,.22,'triangle',.3,.2+i*.14)),
+ sampiyon:()=>{[523,523,523,659,784,659,784,1047].forEach((f,i)=>ton(f,.3,'triangle',.3,.2+i*.18));gurultu(2.5,.5)},
+ kaybet:()=>[392,370,349,262].forEach((f,i)=>ton(f,.3,'sawtooth',.1,.2+i*.25))};
+const sesBtn=document.createElement('button');sesBtn.style.cssText='position:fixed;top:6px;right:6px;z-index:8;padding:4px 10px';
+sesBtn.textContent=sessiz?'🔇':'🔊';sesBtn.onclick=()=>{sessiz=!sessiz;sesBtn.textContent=sessiz?'🔇':'🔊';sesBtn.blur();try{localStorage.setItem('kafa_sessiz',sessiz?'1':'0')}catch(e){}};
+document.body.append(sesBtn);
 function draw(){
  if(solo&&!train&&stage==4)arka();else x.drawImage(gunduz,0,0);
  x.fillStyle='#16a34a';x.fillRect(0,G,800,50);x.fillStyle='#fff';x.fillRect(398,G,4,50);
